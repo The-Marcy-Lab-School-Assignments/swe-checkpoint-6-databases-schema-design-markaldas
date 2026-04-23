@@ -17,6 +17,7 @@ You are building a database for a cooking platform. Here is what you need to sto
 - Recipes use **ingredients**. Each ingredient has a name and a unit (e.g. `'cups'`, `'grams'`, `'cloves'`). A single recipe uses many ingredients, and the same ingredient can appear in many different recipes. The link between a recipe and an ingredient also stores the **quantity** used.
 
 Your schema must represent:
+
 - A **one-to-many** relationship between chefs and recipes
 - A **many-to-many** relationship between recipes and ingredients, via an association table
 
@@ -37,6 +38,7 @@ git checkout -b draft
 When seeding your tables, feel free to use these suggestions or come up with your own:
 
 **Chefs:**
+
 - Sofia Reyes (Mexico City, Mexico — Mexican)
 - James Park (Seoul, South Korea — Korean)
 - Lena Bauer (Munich, Germany — German)
@@ -58,11 +60,13 @@ When seeding your tables, feel free to use these suggestions or come up with you
 **4. Run your file to verify it works end to end:**
 
 **Mac:**
+
 ```sh
 psql -f schema.sql
 ```
 
 **Windows/WSL:**
+
 ```sh
 sudo -u postgres psql -f schema.sql
 ```
@@ -76,23 +80,27 @@ sudo -u postgres psql -f schema.sql
 ### Part 1: Schema Design (17 pts)
 
 **Setup (3 pts)**
+
 - [ ] Tables are dropped in reverse-dependency order before they are created.
 - [ ] Tables are created in dependency order.
 - [ ] When running the seed file a second time, the database and tables are dropped and recreated cleanly.
 
 **Table Structure (8 pts)**
+
 - [ ] Every table has a primary key column with auto-incrementing integer values. The primary key column is named after the table (e.g. `table_id`)
 - [ ] All columns have appropriate data types
 - [ ] At least two columns across the schema have `NOT NULL` constraints
 - [ ] Foreign key columns properly reference the primary key of their dependent table.
 
 **Relationships (4 pts)**
+
 - [ ] The one-to-many relationship (chefs → recipes) is represented with a foreign key column on the child table
 - [ ] The many-to-many relationship (recipes ↔ ingredients) is represented with a dedicated association table
 - [ ] The association table has a `UNIQUE (col1, col2)` constraint on its two foreign key columns
 - [ ] The association table includes a `quantity` column with an appropriate numeric type
 
 **Seed Data (2 pts)**
+
 - [ ] At least 3 rows are inserted into each table with realistic, consistent data
 
 ### Part 2: Queries (4 pts)
