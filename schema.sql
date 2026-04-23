@@ -31,8 +31,10 @@ CREATE DATABASE cooking_db;
 -- Step 2: Drop tables in reverse dependency order
 -- (most dependent first, so foreign key constraints aren't violated)
 -- ============================================================
-
-
+DROP TABLE IF EXISTS recipe_ingredients;
+DROP TABLE IF EXISTS recipes;
+DROP TABLE IF EXISTS ingredients;
+DROP TABLE IF EXISTS chefs;
 
 -- ============================================================
 -- Step 3: Create tables in dependency order
@@ -45,15 +47,81 @@ CREATE DATABASE cooking_db;
 --   [ ] The association table has UNIQUE (col1, col2) on its two foreign key columns
 --   [ ] At least two columns across the schema have NOT NULL constraints
 -- ============================================================
+CREATE TABLE chefs (
+    chef_id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    hometown TEXT NOT NULL,
+    specialty TEXT NOT NULL
+);
 
+CREATE TABLE ingredients (
+    ingredient_id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    unit TEXT NOT NULL
+);
+
+CREATE TABLE recipes (
+    recipe_id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL UNIQUE,
+    description TEXT NOT NULL UNIQUE,
+    cook_time TEXT NOT NULL, 
+    chef_id INTEGER REFERENCES chefs(chef_id) ON DELETE CASCADE
+);
+
+CREATE TABLE recipe_ingredients (
+    recipe_ingredient_id SERIAL PRIMARY KEY,
+    recipe_id INTEGER REFERENCES recipes(recipe_id) ON DELETE CASCADE,
+    ingredient_id INTEGER REFERENCES ingredients(ingredient_id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL,
+    UNIQUE(recipe_id, ingredient_id)
+);
 
 
 -- ============================================================
 -- Step 4: Seed each table with at least 3 rows of realistic data
 -- ============================================================
+INSERT INTO chefs (name, hometown, specialty) VALUES
+('Marcus Samuelsson', 'Brooklyn, New York', 'Italian Food'),
+('James Park', 'Munich, Germany', 'Jamacian Food'),
+('Lena Bauer', 'Mexico City, Mexico', 'Mexican Food');
 
+INSERT INTO ingredients (name, unit) VALUES 
+('pasta', 'ounces'),
+('garlic', 'colves'),
+('olive oil', 'tablespoons'),
+('rice', 'cups'),
+('eggs', 'whole'),
+('soy sauce', 'tablespoons'),
+('tomatoes', 'whole'),
+('onion', 'whole'),
+('chicken broth', 'cups');
 
+INSERT INTO recipes (title, description, cook_time, chef_id) VALUES 
+('Garlic Pasta', 'A recipe on how to make Garlic Pasta!', '30 minutes', 1),
+('Jollof Rice', 'A recipe on how to make Jollof Rice!', '60 minutes', 2),
+('Tomato Soup', 'A recipe on how to make Tomato Soup', '25 minutes', 3),
+('Burrito', 'A recipe on how to make a burrito', '45 minutes', 3),
+('Meatballs', 'A recipe on how to make meatballs', '60 minutes', 1),
+('Pizza', 'A recipe on how to make pizza', '25 minutes', 1);
 
+INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity) VALUES 
+(1, 7, 8),
+(1, 2, 4),
+(1, 8, 3),
+(2, 4, 2),
+(2, 8, 2),
+(2, 7, 2), 
+(3, 7, 4),
+(3, 3, 1),
+(3, 9, 2),
+(4, 1, 3),
+(4, 8, 2),
+(4, 3, 3), 
+(5, 7, 4),
+(5, 3, 2),
+(6, 7, 5),
+(6, 3, 2),
+(6, 8, 2);
 -- ============================================================
 -- Step 5: Write queries to answer each question below
 -- ============================================================
@@ -61,19 +129,20 @@ CREATE DATABASE cooking_db;
 -- Question 1:
 -- What recipes has the chef named 'Marcus Samuelsson' authored?
 -- Show the recipe title and cook time in minutes.
-
+SELECT recipes.title AS recipe_title, recipes.cook_time FROM recipes INNER JOIN chefs ON recipes.chef_id = chefs.chef_id WHERE chefs.name = 'Marcus Samuelsson';
 
 -- Question 2:
 -- What ingredients does the recipe titled 'Jollof Rice' use?
 -- Show the ingredient name, unit, and quantity.
-
+SELECT ingredients.name, ingredients.unit, recipe_ingredients.quantity FROM ingredients INNER JOIN recipe_ingredients ON ingredients.ingredient_id = recipe_ingredients.ingredient_id INNER JOIN recipes ON recipe_ingredients.recipe_id = recipes.recipe_id WHERE recipes.title = 'Jollof Rice';
 
 -- Question 3:
 -- How many recipes has each chef authored?
 -- Show the chef's name and their recipe count.
 -- Order by recipe count from highest to lowest.
-
+SELECT chefs.name, Count(recipes.recipe_id) FROM chefs INNER JOIN recipes ON recipes.chef_id = chefs.chef_id GROUP BY chefs.chef_id ORDER BY Count(recipes.recipe_id) DESC;
 
 -- Question 4:
 -- Which ingredients are used in more than 3 recipes?
 -- Show the ingredient name and the number of recipes it appears in.
+SELECT ingredients.name, Count(recipe_ingredients.recipe_id) AS recipe_ingredient_appears_in FROM ingredients INNER JOIN recipe_ingredients ON ingredients.ingredient_id = recipe_ingredients.ingredient_id INNER JOIN recipes ON recipe_ingredients.recipe_id = recipes.recipe_id GROUP BY ingredients.ingredient_id HAVING Count(recipe_ingredients.recipe_id) > 3;
